@@ -146,6 +146,7 @@ Some cells are constrained to values in the range $[0, 9]$:
 - The payload: all $a_i$
 - The transformed digits: all $b_i$
 - The quotient $q$ and the remainder $r$ of the division of $s$ by $10$
+- The check digit $c$
 
 For duplicated cells such as $s_0$, it is sufficient to constrain only one occurrence.
 
@@ -156,7 +157,7 @@ Those cells are blue in the following witness matrix:
 | $\color{blue} a_1$ | $\color{blue} b_1$ | $\color{blue} a_0$ | $\color{blue} a_2$ | $\color{blue} a_4$ |   $s_0$   |
 | $\color{blue} a_3$ | $\color{blue} b_3$ | $\color{blue} a_6$ | $\color{blue} a_8$ |       $s_0$        |   $s_1$   |
 | $\color{blue} a_5$ | $\color{blue} b_5$ |       $b_7$        |       $b_9$        |       $s_1$        |    $s$    |
-| $\color{blue} a_7$ | $\color{blue} b_7$ |        $s$         |  $\color{blue} q$  |  $\color{blue} r$  |    $c$    |
+| $\color{blue} a_7$ | $\color{blue} b_7$ |        $s$         |  $\color{blue} q$  |  $\color{blue} r$  | $\color{blue} c$ |
 | $\color{blue} a_9$ | $\color{blue} b_9$ |                    |                    |                    |           |
 
 More precisely, the lookup constraints are
@@ -167,14 +168,10 @@ L_0 = 1, &TAB_0 = \{0..9\}, &q_{0,0} = X_0, &LOOK_0 = \{0..4\} \\
 L_1 = 1, &TAB_1 = \{0..9\}, &q_{1,0} = X_1, &LOOK_1 = \{0..4\} \\
 L_2 = 1, &TAB_2 = \{0..9\}, &q_{2,0} = X_2, &LOOK_2 = \{0..1\} \\
 L_3 = 1, &TAB_3 = \{0..9\}, &q_{3,0} = X_3, &LOOK_3 = \{0, 1, 3\} \\
-L_4 = 1, &TAB_4 = \{0..9\}, &q_{4,0} = X_4, &LOOK_4 = \{0, 3\}
+L_4 = 1, &TAB_4 = \{0..9\}, &q_{4,0} = X_4, &LOOK_4 = \{0, 3\} \\
+L_5 = 1, &TAB_5 = \{0..9\}, &q_{5,0} = X_5, &LOOK_5 = \{3\}
 \end{cases}
 $$
-
-**Note:** No lookup constraint is needed for $c$ since:
-
-- It is equal to a public input (copy constraint).
-- By definition, $c=10-r$ and $r \in [0, 9]$. So, $c \in [0, 9]$.
 
 ## Custom constraints
 
@@ -226,13 +223,13 @@ CUS_2 = \{3\}
 \end{cases}
 $$
 
-4. The computed check digit is correct: $c=10-r$.
+4. The computed check digit is correct. The digits $r$ and $c$ must add to a multiple of $10$. Their sum is between $0$ and $18$, so it must be either $0$ or $10$. In particular, when $r=0$ the check digit is $0$.
 
 Thus, the custom constraint for check digit is:
 
 $$
 \begin{cases}
-p_3(X_0, ..., X_5) = (10 - X_4 - X_5)\\
+p_3(X_0, ..., X_5) = (X_4 + X_5)(X_4 + X_5 - 10)\\
 CUS_3 = \{3\}
 \end{cases}
 $$
